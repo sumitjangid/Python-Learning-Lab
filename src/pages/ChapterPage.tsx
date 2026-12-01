@@ -43,7 +43,7 @@ export function ChapterPage() {
         <section className="roadmap-detail">
           <span className="eyebrow">Not yet published</span>
           <h2>Coming later</h2>
-          <p>This chapter is part of the {chapter.level} roadmap. Complete the first four chapters before it is released.</p>
+          <p>This chapter is part of the {chapter.level} roadmap and has not been authored yet.</p>
         </section>
       </div>
     )

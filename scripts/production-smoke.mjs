@@ -4,6 +4,7 @@ const baseUrl = process.env.APP_URL ?? 'http://127.0.0.1:4173'
 const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage()
 const errors = []
+await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
 
 page.on('console', (message) => {
   if (message.type() === 'error') errors.push(message.text())
@@ -61,6 +62,54 @@ await page.keyboard.insertText('raise RuntimeError("expected smoke failure")')
 await page.getByRole('button', { name: 'Run code' }).click()
 await page.getByText(/RuntimeError: expected smoke failure/, { exact: false }).waitFor({ timeout: 45000 })
 
+let intermediateSolutions = 0
+let intermediateExamples = 0
+for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08']) {
+  await page.goto(`${baseUrl}/chapters/${chapterId}`, { waitUntil: 'networkidle' })
+  const examples = page.locator('.code-example')
+  const exampleCount = await examples.count()
+  for (let index = 0; index < exampleCount; index += 1) {
+    const example = examples.nth(index)
+    await example.scrollIntoViewIfNeeded()
+    await example.getByRole('button', { name: 'Run example' }).click()
+    await example.locator('.example-output').nth(1).waitFor({ timeout: 45000 })
+    const outputs = example.locator('.example-output pre')
+    const expected = await outputs.nth(0).innerText()
+    const actual = await outputs.nth(1).innerText()
+    const normalize = (value) => value.replace(/\r\n/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n+$/, '').trim()
+    if (normalize(actual) !== normalize(expected)) {
+      throw new Error(`${chapterId} lesson example ${index + 1} output mismatch: ${JSON.stringify({ actual, expected })}`)
+    }
+    intermediateExamples += 1
+  }
+
+  const exercises = page.locator('.exercise-card')
+  const exerciseCount = await exercises.count()
+
+  for (let index = 0; index < exerciseCount; index += 1) {
+    const exercise = exercises.nth(index)
+    await exercise.scrollIntoViewIfNeeded()
+    await exercise.getByRole('button', { name: 'Show solution' }).click()
+    const solution = await exercise.locator('.solution-panel pre').innerText()
+    await exercise.locator('.monaco-editor .view-lines').click()
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
+    await page.evaluate((text) => navigator.clipboard.writeText(text), solution)
+    await page.keyboard.press(process.platform === 'darwin' ? 'Meta+V' : 'Control+V')
+    await exercise.getByRole('button', { name: 'Run code' }).click()
+    try {
+      await exercise.locator('.run-message.passed').waitFor({ timeout: 45000 })
+    } catch (error) {
+      console.error('Reference solution failed:', chapterId, index, await exercise.locator('h3').innerText())
+      console.error('Result:', await exercise.locator('.run-message').innerText().catch(() => 'No result message'))
+      console.error('Actual:', await exercise.locator('.console').first().innerText())
+      console.error('Expected:', await exercise.locator('.console').nth(1).innerText())
+      throw error
+    }
+    intermediateSolutions += 1
+  }
+}
+
+await page.goto(`${baseUrl}/scratchpad`, { waitUntil: 'networkidle' })
 await page.locator('.monaco-editor .view-lines').first().click()
 await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
 await page.keyboard.insertText('while True:\n    pass')
@@ -72,6 +121,8 @@ console.log(JSON.stringify({
   scratchpadPersistence: 'passed',
   pythonPrint: 'passed',
   runtimeError: 'passed',
+  intermediateLessonExamples: `${intermediateExamples} passed`,
+  intermediateExerciseSolutions: `${intermediateSolutions} passed`,
   timeout: 'passed',
   consoleErrors: errors,
 }))

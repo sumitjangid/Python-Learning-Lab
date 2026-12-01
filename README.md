@@ -1,6 +1,6 @@
 # Python Learning Lab
 
-A browser-based Python curriculum for JavaScript developers. It includes four complete beginner chapters, a scalable roadmap for Intermediate, Advanced, and Applied Engineering levels, real Pyodide execution, exercises, local progress, and a scratchpad.
+A browser-based Python curriculum for JavaScript developers. It includes eight complete chapters across Beginner and Intermediate levels, a scalable Advanced and Applied Engineering roadmap, real Pyodide execution, exercises, local progress, and a scratchpad.
 
 ## Run in GitHub Codespaces
 
@@ -17,7 +17,7 @@ Open forwarded port `5173`.
 - `npm run build` — production build
 - `npm run typecheck` — TypeScript checking
 - `npm run test` — Vitest comparison and persistence tests
-- `npm run test:production` — production-preview browser smoke test (requires Playwright Chromium)
+- `npm run test:production` — production-preview browser smoke tests (requires Playwright Chromium), including every Chapter 5–8 lesson example and reference solution
 - `npm run lint` — lint source files
 
 ## Architecture
@@ -33,6 +33,8 @@ Open forwarded port `5173`.
 Python executes in a Web Worker using Pyodide loaded from the jsDelivr Pyodide CDN. Learner code stays in the browser. The worker is reused after initialization and has an 8-second default execution timeout.
 
 Network API examples use JSONPlaceholder, and learners can also use mock data. Browser CORS policies and the public API's availability may affect live requests.
+
+Chapters 5–8 are Intermediate and use deterministic mock API responses, in-memory configuration, and `io.StringIO` CSV data so the coding exercises run reliably in the browser. Concepts that require creating a real multi-file project, virtual environment, or durable filesystem are identified as local-practice topics.
 
 ## Vercel deployment
 
@@ -52,7 +54,7 @@ The application has no backend and requires no environment variables or paid ser
 1. Add `src/data/curriculum/chapter-NN.ts`.
 2. Export a typed `Chapter` object with lessons, exercises, interview questions, and an optional assessment.
 3. Import it and add it to `course.chapters` in `src/data/curriculum/index.ts`.
-4. Add a future chapter only to `roadmap` until it is fully authored.
+4. Add an upcoming chapter only to `roadmap` until it is fully authored.
 
 Each exercise supplies starter code, expected output, a hint, a reference solution, and an estimated duration. Add custom validators by extending `Exercise.validate` and `customValidatorId`.
 
