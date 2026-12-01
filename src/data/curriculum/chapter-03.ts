@@ -1,0 +1,37 @@
+import type { Chapter } from '../../types/curriculum'
+
+export const chapter3: Chapter = {
+  id: 'chapter-03', number: 3, title: 'Functions, validation, and error handling', estimatedMinutes: 120,
+  level: 'Beginner',
+  description: 'Build reusable functions and handle malformed input safely.',
+  objectives: ['Define reusable functions', 'Use parameters and scope', 'Handle exceptions', 'Separate validation from processing'],
+  prerequisites: ['Chapters 1–2'],
+  lessons: [
+    { id: 'functions', title: 'Functions and arguments', blocks: [
+      { type: 'markdown', content: 'Functions improve reuse and testing. Python supports positional arguments, keyword arguments, default values, and returning multiple values in a tuple.' },
+      { type: 'code', title: 'Reusable discount calculator', language: 'python', code: 'def apply_discount(subtotal, percent=10):\n    discount = subtotal * percent / 100\n    return subtotal - discount, discount\n\nfinal_total, discount = apply_discount(100)\nprint(final_total)\nprint(discount)', expectedOutput: '90.0\n10.0' },
+    ]},
+    { id: 'exceptions', title: 'Exceptions and validation', blocks: [
+      { type: 'markdown', content: 'Use `try` for operations that may fail and `except` for a specific exception. Do not catch every error unless you can handle it intentionally.' },
+      { type: 'code', title: 'Safely parse a number', language: 'python', code: 'def parse_number(text):\n    try:\n        return float(text)\n    except (TypeError, ValueError):\n        return None\n\nprint(parse_number("12.5"))\nprint(parse_number("unknown"))', expectedOutput: '12.5\nNone' },
+    ]},
+    { id: 'modular-processing', title: 'Small processing functions', blocks: [
+      { type: 'markdown', content: 'A validator should answer whether input is acceptable; a normalizer should transform accepted input. A processor should coordinate the steps and report results.' },
+      { type: 'code', title: 'Validate an order', language: 'python', code: 'def validate_order(order):\n    if not order.get("id"):\n        return False, "missing id"\n    if not order.get("total"):\n        return False, "missing total"\n    return True, "ok"\n\nprint(validate_order({"id": "A-100", "total": 20}))', expectedOutput: '(True, \'ok\')' },
+    ]},
+  ],
+  exercises: [
+    { id: 'discount-calculator', title: 'Build a discount calculator', instructions: 'Implement `discounted_total(subtotal, percent)` and print 80.0 for 100.0 and 20 percent.', starterCode: 'def discounted_total(subtotal, percent):\n    # Calculate and return the final total\n\nprint(discounted_total(100.0, 20))\n', expectedOutput: '80.0', hint: 'Subtract `subtotal * percent / 100` from the subtotal.', solutionCode: 'def discounted_total(subtotal, percent):\n    return subtotal - (subtotal * percent / 100)\n\nprint(discounted_total(100.0, 20))', estimatedMinutes: 10 },
+    { id: 'validate-order', title: 'Validate an order dictionary', instructions: 'Return `True` if id and total are present, otherwise `False`.', starterCode: 'def validate_order(order):\n    # Validate required fields\n\nprint(validate_order({"id": "A-100", "total": 20}))\n', expectedOutput: 'True', hint: 'Check `order.get("id")` and `order.get("total")`.', solutionCode: 'def validate_order(order):\n    return bool(order.get("id") and order.get("total"))\n\nprint(validate_order({"id": "A-100", "total": 20}))', estimatedMinutes: 10 },
+    { id: 'normalize-customer', title: 'Normalize customer information', instructions: 'Return a dictionary containing lowercase email and title-cased name.', starterCode: 'def normalize_customer(customer):\n    # Normalize name and email\n\nprint(normalize_customer({"name": "ada lovelace", "email": " ADA@example.COM "}))\n', expectedOutput: "{'name': 'Ada Lovelace', 'email': 'ada@example.com'}", hint: 'Use `.title()` for the name and `.strip().lower()` for the email.', solutionCode: 'def normalize_customer(customer):\n    return {"name": customer["name"].title(), "email": customer["email"].strip().lower()}\n\nprint(normalize_customer({"name": "ada lovelace", "email": " ADA@example.COM "}))', estimatedMinutes: 12 },
+    { id: 'parse-number', title: 'Safely parse a numeric value', instructions: 'Return a float or `None` for invalid input.', starterCode: 'def parse_number(text):\n    # Catch conversion errors\n\nprint(parse_number("12.5"))\nprint(parse_number("bad"))\n', expectedOutput: '12.5\nNone', hint: 'Catch `TypeError` and `ValueError`.', solutionCode: 'def parse_number(text):\n    try:\n        return float(text)\n    except (TypeError, ValueError):\n        return None\n\nprint(parse_number("12.5"))\nprint(parse_number("bad"))', estimatedMinutes: 12 },
+    { id: 'missing-key', title: 'Handle a missing dictionary key', instructions: 'Return `"unknown"` when `order.get("status")` is missing.', starterCode: 'def status_label(order):\n    # Return status or unknown\n\nprint(status_label({}))\n', expectedOutput: 'unknown', hint: 'Use `order.get("status", "unknown")`.', solutionCode: 'def status_label(order):\n    return order.get("status", "unknown")\n\nprint(status_label({}))', estimatedMinutes: 8 },
+    { id: 'processing-summary', title: 'Return a processing summary', instructions: 'Return a tuple containing processed count and rejected count.', starterCode: 'def summarize(values):\n    # Count values that are greater than zero\n\nprint(summarize([2, 0, -1, 4]))\n', expectedOutput: '(2, 2)', hint: 'Use a condition and return the two counts as a tuple.', solutionCode: 'def summarize(values):\n    processed = sum(1 for value in values if value > 0)\n    rejected = len(values) - processed\n    return processed, rejected\n\nprint(summarize([2, 0, -1, 4]))', estimatedMinutes: 12 },
+    { id: 'small-validator', title: 'Build a small order validator', instructions: 'Combine validation helpers and print `"ok"` or `"invalid"` for a missing total.', starterCode: 'def valid_id(order):\n    return bool(order.get("id"))\n\ndef valid_total(order):\n    return bool(order.get("total"))\n\norder = {"id": "A-100"}\n\n# Print ok or invalid\n', expectedOutput: 'invalid', hint: 'Use `and` to require both helper functions.', solutionCode: 'def valid_id(order):\n    return bool(order.get("id"))\n\ndef valid_total(order):\n    return bool(order.get("total"))\n\norder = {"id": "A-100"}\nprint("ok" if valid_id(order) and valid_total(order) else "invalid")', estimatedMinutes: 12 },
+  ],
+  interviewQuestions: [
+    { question: 'What should a validation function return?', answer: 'Preferably structured, testable data such as an accepted value plus errors, rather than printing directly.' },
+    { question: 'Why catch specific exceptions?', answer: 'Specific handlers communicate which failures are expected and do not hide unrelated bugs.' },
+  ],
+  assessment: { title: 'Input-validation assessment', instructions: 'Write a function that parses a positive total and returns `(True, total)` or `(False, None)`.', starterCode: 'def parse_positive_total(text):\n    # Implement parsing and validation\n\nprint(parse_positive_total("25.50"))\nprint(parse_positive_total("-2"))\n', expectedOutput: '(True, 25.5)\n(False, None)', solutionCode: 'def parse_positive_total(text):\n    try:\n        total = float(text)\n        return (True, total) if total > 0 else (False, None)\n    except (TypeError, ValueError):\n        return (False, None)\n\nprint(parse_positive_total("25.50"))\nprint(parse_positive_total("-2"))' },
+}
