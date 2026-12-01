@@ -62,9 +62,9 @@ await page.keyboard.insertText('raise RuntimeError("expected smoke failure")')
 await page.getByRole('button', { name: 'Run code' }).click()
 await page.getByText(/RuntimeError: expected smoke failure/, { exact: false }).waitFor({ timeout: 45000 })
 
-let intermediateSolutions = 0
-let intermediateExamples = 0
-for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08']) {
+let chapterSolutions = 0
+let chapterExamples = 0
+for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08', 'chapter-09']) {
   await page.goto(`${baseUrl}/chapters/${chapterId}`, { waitUntil: 'networkidle' })
   const examples = page.locator('.code-example')
   const exampleCount = await examples.count()
@@ -80,7 +80,7 @@ for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08']
     if (normalize(actual) !== normalize(expected)) {
       throw new Error(`${chapterId} lesson example ${index + 1} output mismatch: ${JSON.stringify({ actual, expected })}`)
     }
-    intermediateExamples += 1
+    chapterExamples += 1
   }
 
   const exercises = page.locator('.exercise-card')
@@ -105,7 +105,7 @@ for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08']
       console.error('Expected:', await exercise.locator('.console').nth(1).innerText())
       throw error
     }
-    intermediateSolutions += 1
+    chapterSolutions += 1
   }
 }
 
@@ -121,8 +121,8 @@ console.log(JSON.stringify({
   scratchpadPersistence: 'passed',
   pythonPrint: 'passed',
   runtimeError: 'passed',
-  intermediateLessonExamples: `${intermediateExamples} passed`,
-  intermediateExerciseSolutions: `${intermediateSolutions} passed`,
+  chapterLessonExamples: `${chapterExamples} passed`,
+  chapterExerciseSolutions: `${chapterSolutions} passed`,
   timeout: 'passed',
   consoleErrors: errors,
 }))

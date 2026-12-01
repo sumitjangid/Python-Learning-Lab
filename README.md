@@ -1,6 +1,6 @@
 # Python Learning Lab
 
-A browser-based Python curriculum for JavaScript developers. It includes eight complete chapters across Beginner and Intermediate levels, a scalable Advanced and Applied Engineering roadmap, real Pyodide execution, exercises, local progress, and a scratchpad.
+A browser-based Python curriculum for JavaScript developers. It includes nine complete chapters across Beginner, Intermediate, and Advanced levels, a scalable Advanced and Applied Engineering roadmap, real Pyodide execution, exercises, local progress, and a scratchpad.
 
 ## Run in GitHub Codespaces
 
@@ -17,7 +17,7 @@ Open forwarded port `5173`.
 - `npm run build` — production build
 - `npm run typecheck` — TypeScript checking
 - `npm run test` — Vitest comparison and persistence tests
-- `npm run test:production` — production-preview browser smoke tests (requires Playwright Chromium), including every Chapter 5–8 lesson example and reference solution
+- `npm run test:production` — production-preview browser smoke tests (requires Playwright Chromium), including every Chapter 5–9 lesson example and reference solution
 - `npm run lint` — lint source files
 
 ## Architecture
@@ -34,7 +34,7 @@ Python executes in a Web Worker using Pyodide loaded from the jsDelivr Pyodide C
 
 Network API examples use JSONPlaceholder, and learners can also use mock data. Browser CORS policies and the public API's availability may affect live requests.
 
-Chapters 5–8 are Intermediate and use deterministic mock API responses, in-memory configuration, and `io.StringIO` CSV data so the coding exercises run reliably in the browser. Concepts that require creating a real multi-file project, virtual environment, or durable filesystem are identified as local-practice topics.
+Chapters 5–8 are Intermediate and use deterministic mock API responses, in-memory configuration, and `io.StringIO` CSV data so the coding exercises run reliably in the browser. Chapter 9 introduces classes, dataclasses, composition, and protocols with runnable in-memory examples.
 
 ## Vercel deployment
 
