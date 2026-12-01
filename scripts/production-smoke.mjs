@@ -14,8 +14,32 @@ await page.goto(`${baseUrl}/chapters/chapter-01`, { waitUntil: 'networkidle' })
 await page.reload({ waitUntil: 'networkidle' })
 if (!page.url().endsWith('/chapters/chapter-01')) throw new Error('Chapter route refresh failed')
 
+await page.goto(baseUrl, { waitUntil: 'networkidle' })
+const shell = page.locator('#root > div').first()
+const initialTheme = await shell.evaluate((element) => getComputedStyle(element).backgroundColor)
+if (!(await page.locator('html').evaluate((element) => element.classList.contains('dark')))) {
+  throw new Error('Dark theme class was not set by default')
+}
+await page.getByRole('button', { name: 'Toggle theme' }).click()
+const lightTheme = await shell.evaluate((element) => getComputedStyle(element).backgroundColor)
+if (lightTheme === initialTheme) throw new Error(`Light and dark theme backgrounds are identical: ${lightTheme}`)
+const lightText = await page.locator('.chapter-card h3').first().evaluate((element) => getComputedStyle(element).color)
+const lightCard = await page.locator('.chapter-card').first().evaluate((element) => getComputedStyle(element).backgroundColor)
+if (lightText === lightCard) throw new Error('Chapter card text is not visible in light theme')
+if (await page.locator('html').evaluate((element) => element.classList.contains('dark'))) {
+  throw new Error('Light theme toggle did not remove the dark class')
+}
+await page.reload({ waitUntil: 'networkidle' })
+if (await page.locator('html').evaluate((element) => element.classList.contains('dark'))) {
+  throw new Error('Light theme preference did not persist after refresh')
+}
+await page.getByRole('button', { name: 'Toggle theme' }).click()
+
 await page.goto(`${baseUrl}/scratchpad`, { waitUntil: 'networkidle' })
 await page.locator('.monaco-editor').first().waitFor()
+if (!(await page.locator('.monaco-editor').first().getAttribute('class'))?.includes('vs-dark')) {
+  throw new Error('Monaco editor did not start in dark theme')
+}
 await page.locator('.monaco-editor .view-lines').first().click()
 await page.keyboard.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A')
 await page.keyboard.insertText('print("Hello, Python")')

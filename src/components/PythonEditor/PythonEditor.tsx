@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react'
+import { useEffect, useState } from 'react'
 
 type Props = {
   value: string
@@ -8,12 +9,22 @@ type Props = {
 }
 
 export function PythonEditor({ value, onChange, height = '260px', readOnly = false }: Props) {
+  const [theme, setTheme] = useState(() => document.documentElement.classList.contains('dark') ? 'vs-dark' : 'light')
+
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      setTheme(document.documentElement.classList.contains('dark') ? 'vs-dark' : 'light')
+    })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="editor-shell">
       <Editor
         height={height}
         defaultLanguage="python"
-        theme={document.documentElement.classList.contains('dark') ? 'vs-dark' : 'light'}
+        theme={theme}
         value={value}
         onChange={(next) => onChange(next ?? '')}
         options={{

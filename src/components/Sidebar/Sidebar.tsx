@@ -17,7 +17,7 @@ export function Sidebar({ open, onClose, progress, setProgress }: Props) {
 
   function resetProgress() {
     if (window.confirm('Reset all learning progress and saved drafts?')) {
-      setProgress({ completedLessons: [], completedExercises: [], drafts: {}, scratchpad: '', theme: progress.theme })
+      setProgress({ completedLessons: [], completedExercises: [], drafts: {}, scratchpad: '', theme: progress.theme, themePreferenceSet: progress.themePreferenceSet })
     }
   }
 
@@ -54,7 +54,11 @@ export function Sidebar({ open, onClose, progress, setProgress }: Props) {
           </NavLink>
         </nav>
         <div className="sidebar-actions">
-          <button type="button" aria-label="Toggle theme" onClick={() => setProgress((value) => ({ ...value, theme: value.theme === 'light' ? 'dark' : 'light' }))}>
+          <button type="button" aria-label="Toggle theme" onClick={() => setProgress((value) => ({
+            ...value,
+            theme: value.theme === 'light' ? 'dark' : 'light',
+            themePreferenceSet: true,
+          }))}>
             {progress.theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}<span>{progress.theme === 'light' ? 'Dark' : 'Light'} theme</span>
           </button>
           <button type="button" onClick={resetProgress}><RotateCcw size={17} /><span>Reset progress</span></button>
