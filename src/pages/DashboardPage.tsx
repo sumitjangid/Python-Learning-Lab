@@ -9,6 +9,7 @@ export function DashboardPage() {
   const availableItems = available.reduce((sum, chapter) => sum + chapter.lessons.length + chapter.exercises.length, 0)
   const done = progress.completedLessons.length + progress.completedExercises.length
   const percentage = availableItems ? Math.round(done / availableItems * 100) : 0
+  const upcoming = course.chapters.filter((chapter) => chapter.comingLater)
 
   return (
     <div className="page dashboard">
@@ -43,19 +44,21 @@ export function DashboardPage() {
           })}
         </div>
       </section>
-      <section className="dashboard-section">
-        <h2>Curriculum roadmap</h2>
-        <div className="roadmap-grid">
-          {course.chapters.filter((chapter) => chapter.comingLater).map((chapter) => (
-            <article className="roadmap-card" key={chapter.id}>
-              <span>{chapter.level ?? 'Intermediate'} · Chapter {chapter.number}</span>
-              <h3>{chapter.title}</h3>
-              <p>{chapter.description}</p>
-              <small>Coming later</small>
-            </article>
-          ))}
-        </div>
-      </section>
+      {upcoming.length > 0 && (
+        <section className="dashboard-section">
+          <h2>Curriculum roadmap</h2>
+          <div className="roadmap-grid">
+            {upcoming.map((chapter) => (
+              <article className="roadmap-card" key={chapter.id}>
+                <span>{chapter.level ?? 'Intermediate'} · Chapter {chapter.number}</span>
+                <h3>{chapter.title}</h3>
+                <p>{chapter.description}</p>
+                <small>Coming later</small>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

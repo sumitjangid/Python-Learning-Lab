@@ -8,6 +8,7 @@ class PythonService {
   private worker: Worker | undefined
   private pending = new Map<string, (value: PythonResult) => void>()
   private initialization: Promise<void> | undefined
+  private loadedPackages = new Set<string>()
 
   private ensureWorker() {
     if (!this.worker) {
@@ -33,6 +34,7 @@ class PythonService {
         this.worker?.terminate()
         this.worker = undefined
         this.initialization = undefined
+        this.loadedPackages.clear()
       }
     }
   }
@@ -59,29 +61,33 @@ class PythonService {
     return this.initialization
   }
 
-  run(code: string, timeoutMs = 8000): Promise<PythonResult> {
+  run(code: string, timeoutMs = 8000, packages: string[] = []): Promise<PythonResult> {
     return this.initialize().then(() => new Promise<PythonResult>((resolve) => {
       const id = crypto.randomUUID()
+      const needsPackageLoad = packages.some((name) => !this.loadedPackages.has(name))
+      const executionTimeout = needsPackageLoad ? Math.max(timeoutMs, 30000) : timeoutMs
       let settled = false
       const finish = (result: PythonResult) => {
         if (settled) return
         settled = true
         window.clearTimeout(timer)
+        if (result.success) packages.forEach((name) => this.loadedPackages.add(name))
         resolve(result)
       }
       const timer = window.setTimeout(() => {
         finish({
           stdout: '',
-          stderr: `Execution timed out after ${timeoutMs} ms. The Python worker was stopped.`,
+          stderr: `Execution timed out after ${executionTimeout} ms. The Python worker was stopped.`,
           success: false,
         })
         this.pending.delete(id)
         this.worker?.terminate()
         this.worker = undefined
         this.initialization = undefined
-      }, timeoutMs)
+        this.loadedPackages.clear()
+      }, executionTimeout)
       this.pending.set(id, finish)
-      this.worker?.postMessage({ id, type: 'run', code, timeoutMs })
+      this.worker?.postMessage({ id, type: 'run', code, timeoutMs: executionTimeout, packages })
     }))
   }
 
@@ -89,6 +95,7 @@ class PythonService {
     this.worker?.terminate()
     this.worker = undefined
     this.initialization = undefined
+    this.loadedPackages.clear()
   }
 }
 

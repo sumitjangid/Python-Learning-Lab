@@ -9,6 +9,7 @@ export type CodeBlock = {
   language?: 'python' | 'javascript' | 'text'
   title?: string
   expectedOutput?: string
+  packages?: string[]
 }
 
 export type LessonSection = {
@@ -28,6 +29,7 @@ export type ChapterAssessment = {
   starterCode: string
   expectedOutput: string
   solutionCode: string
+  packages?: string[]
 }
 
 export type Exercise = {
@@ -42,6 +44,7 @@ export type Exercise = {
   validate?: 'stdout' | 'custom'
   customValidatorId?: string
   explanation?: string
+  packages?: string[]
 }
 
 export type Chapter = {

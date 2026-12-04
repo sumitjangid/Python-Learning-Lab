@@ -1,8 +1,9 @@
 type WorkerRequest =
   | { id: string; type: 'init' }
-  | { id: string; type: 'run'; code: string; timeoutMs: number }
+  | { id: string; type: 'run'; code: string; timeoutMs: number; packages?: string[] }
 
 type PyodideInterface = {
+  loadPackage: (names: string | string[]) => Promise<void>
   runPythonAsync: (code: string) => Promise<unknown>
   runPython: (code: string) => unknown
 }
@@ -32,6 +33,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
     }
 
     const runtime = await initialize()
+    if (message.packages?.length) {
+      await runtime.loadPackage(message.packages)
+    }
     await runtime.runPythonAsync(`
 import sys
 sys.stdout = __import__('io').StringIO()

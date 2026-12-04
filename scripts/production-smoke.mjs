@@ -64,7 +64,8 @@ await page.getByText(/RuntimeError: expected smoke failure/, { exact: false }).w
 
 let chapterSolutions = 0
 let chapterExamples = 0
-for (const chapterId of ['chapter-05', 'chapter-06', 'chapter-07', 'chapter-08', 'chapter-09']) {
+for (let chapterNumber = 5; chapterNumber <= 18; chapterNumber += 1) {
+  const chapterId = `chapter-${String(chapterNumber).padStart(2, '0')}`
   await page.goto(`${baseUrl}/chapters/${chapterId}`, { waitUntil: 'networkidle' })
   const examples = page.locator('.code-example')
   const exampleCount = await examples.count()

@@ -25,7 +25,7 @@ export function Exercise({ exercise }: { exercise: ExerciseType }) {
     setLoading(true)
     setResultMessage('')
     try {
-      const result = await pythonService.run(code)
+      const result = await pythonService.run(code, 8000, exercise.packages)
       setOutput(result)
       if (result.success) {
         const passed = compareOutput(result.stdout, exercise.expectedOutput)

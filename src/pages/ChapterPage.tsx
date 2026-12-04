@@ -71,7 +71,7 @@ export function ChapterPage() {
           </div>
           {lesson.blocks.map((block, index) => {
             if (block.type === 'markdown') return <Markdown key={index} content={block.content} />
-            return <CodeExample key={index} code={block.code} title={block.title} output={block.expectedOutput} />
+            return <CodeExample key={index} code={block.code} title={block.title} output={block.expectedOutput} packages={block.packages} />
           })}
         </section>
       ))}
@@ -92,13 +92,13 @@ export function ChapterPage() {
   )
 }
 
-function CodeExample({ code, title, output }: { code: string; title?: string; output?: string }) {
+function CodeExample({ code, title, output, packages }: { code: string; title?: string; output?: string; packages?: string[] }) {
   const [result, setResult] = useState<PythonResult>()
   const [loading, setLoading] = useState(false)
 
   async function run() {
     setLoading(true)
-    try { setResult(await pythonService.run(code)) } catch (error) {
+    try { setResult(await pythonService.run(code, 8000, packages)) } catch (error) {
       setResult({ stdout: '', stderr: error instanceof Error ? error.message : 'Python failed to initialize.', success: false })
     } finally { setLoading(false) }
   }
@@ -131,6 +131,7 @@ function Assessment({ assessment, chapterId }: { assessment: NonNullable<import(
         hint: 'Break the problem into one clear transformation at a time.',
         solutionCode: assessment.solutionCode,
         estimatedMinutes: 20,
+        packages: assessment.packages,
       }} />
     </section>
   )

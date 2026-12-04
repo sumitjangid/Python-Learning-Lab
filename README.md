@@ -1,6 +1,6 @@
 # Python Learning Lab
 
-A browser-based Python curriculum for JavaScript developers. It includes nine complete chapters across Beginner, Intermediate, and Advanced levels, a scalable Advanced and Applied Engineering roadmap, real Pyodide execution, exercises, local progress, and a scratchpad.
+A browser-based Python curriculum for JavaScript developers. It includes eighteen complete chapters across Beginner, Intermediate, Advanced, and Applied Engineering levels, real Pyodide execution, exercises, local progress, and a scratchpad.
 
 ## Run in GitHub Codespaces
 
@@ -17,7 +17,7 @@ Open forwarded port `5173`.
 - `npm run build` — production build
 - `npm run typecheck` — TypeScript checking
 - `npm run test` — Vitest comparison and persistence tests
-- `npm run test:production` — production-preview browser smoke tests (requires Playwright Chromium), including every Chapter 5–9 lesson example and reference solution
+- `npm run test:production` — production-preview browser smoke tests (requires Playwright Chromium), including every Chapter 5–18 lesson example and reference solution
 - `npm run lint` — lint source files
 
 ## Architecture
@@ -28,13 +28,13 @@ Open forwarded port `5173`.
 - `src/lib/python` — typed Web Worker protocol and Pyodide integration
 - `src/lib/comparison.ts` — whitespace-tolerant output comparison
 - `src/lib/progress.ts` — localStorage persistence
-- `src/types/curriculum.ts` — curriculum and roadmap types
+- `src/types/curriculum.ts` — curriculum types
 
 Python executes in a Web Worker using Pyodide loaded from the jsDelivr Pyodide CDN. Learner code stays in the browser. The worker is reused after initialization and has an 8-second default execution timeout.
 
 Network API examples use JSONPlaceholder, and learners can also use mock data. Browser CORS policies and the public API's availability may affect live requests.
 
-Chapters 5–8 are Intermediate and use deterministic mock API responses, in-memory configuration, and `io.StringIO` CSV data so the coding exercises run reliably in the browser. Chapter 9 introduces classes, dataclasses, composition, and protocols with runnable in-memory examples.
+Chapters 5–8 are Intermediate and use deterministic mock API responses, in-memory configuration, and `io.StringIO` CSV data. Chapters 10–18 use standard-library tools and in-memory examples, including SQLite databases. The SQLite module is loaded from the Pyodide distribution the first time a Chapter 12 example runs. Exercises need no credentials, local files, or live APIs. Framework and deployment concepts are taught through the code boundaries they add; running a real API server, installing pytest/SQLAlchemy, packaging a CLI, or deploying a service requires a local Python project.
 
 ## Vercel deployment
 
@@ -47,14 +47,14 @@ The application has no backend and requires no environment variables or paid ser
 - Pyodide and its WASM assets are loaded from jsDelivr; deployment availability depends on CDN access.
 - The service terminates the Web Worker when execution reaches the timeout, so a timed-out run can be retried in a newly initialized worker.
 - Infinite loops are stopped by worker termination rather than Python-level cancellation.
-- Third-party API exercises depend on browser CORS and JSONPlaceholder availability; mock response exercises work offline.
+- Third-party API examples in earlier chapters depend on browser CORS and JSONPlaceholder availability; mock response exercises work offline.
 
 ## Add a chapter
 
 1. Add `src/data/curriculum/chapter-NN.ts`.
 2. Export a typed `Chapter` object with lessons, exercises, interview questions, and an optional assessment.
 3. Import it and add it to `course.chapters` in `src/data/curriculum/index.ts`.
-4. Add an upcoming chapter only to `roadmap` until it is fully authored.
+4. Add a chapter to the course only when its lessons and exercises are fully authored; keep any future roadmap separate from published course content.
 
 Each exercise supplies starter code, expected output, a hint, a reference solution, and an estimated duration. Add custom validators by extending `Exercise.validate` and `customValidatorId`.
 
